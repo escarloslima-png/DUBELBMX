@@ -4,14 +4,79 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DUBEL BMX - Sistema de Gestão</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         [x-cloak] { display: none !important; }
-        @media print { .no-print { display: none !important; } .page-break { page-break-after: always; } }
+        @page { size: A4 landscape; margin: 8mm; }
+        @media print {
+            html, body { width: 100% !important; min-height: 0 !important; background: #fff !important; }
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            main { padding: 0 !important; overflow: visible !important; }
+            #motos-print-area { display: block !important; }
+            .motos-round { break-after: page; page-break-after: always; }
+            .motos-round:last-child { break-after: auto; page-break-after: auto; }
+            .motos-round-title { padding: 3mm 4mm !important; font-size: 14pt !important; border-radius: 0 !important; }
+            .motos-print-grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 3mm !important; padding: 3mm !important; border-radius: 0 !important; }
+            .moto-print-card { break-inside: avoid !important; page-break-inside: avoid !important; border-width: 1px !important; border-radius: 2mm !important; }
+            .moto-print-card > div:first-child { padding: 2mm 3mm !important; }
+            .moto-print-card table { font-size: 8pt !important; }
+            .moto-print-card th, .moto-print-card td { padding: 1.3mm 2mm !important; line-height: 1.15 !important; }
+            .moto-print-card input { border: 0 !important; background: transparent !important; padding: 0 !important; font-size: 8pt !important; }
+            .rider-cat { font-size: 6pt !important; padding: 0 1.2mm !important; border: 1px solid #94a3b8 !important; background: #f1f5f9 !important; color: #334155 !important; }
+            .page-break { display: none !important; }
+        }
         .bg-uci-blue { background-color: #0055a4; }
+        .rider-cat { display: inline-block; max-width: 100%; margin-top: 2px; padding: 1px 6px; border-radius: 999px; background: #ede9fe; color: #5b21b6; border: 1px solid #ddd6fe; font-size: 8px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .admin-gradient { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); }
+
+        /* ===== V7: visual refinado ===== */
+        body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; background: radial-gradient(1200px 500px at 85% -10%, #dbeafe 0%, transparent 60%), #f4f6fb; }
+        aside { background: linear-gradient(180deg, #0b1220 0%, #111c33 100%) !important; border-right: 1px solid rgba(255,255,255,.05); }
+        aside h1 { background: linear-gradient(90deg, #60a5fa, #a5b4fc); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+        main h2 { letter-spacing: -.02em; }
+        .rounded-3xl.shadow-sm { box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.12); border-color: #e6eaf2; }
+        button { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+        button:active:not(:disabled) { transform: scale(.98); }
+        .bg-uci-blue { background: linear-gradient(90deg, #0055a4, #1d6fd1); }
+        input:focus, select:focus { box-shadow: 0 0 0 4px rgba(37,99,235,.12); }
+        table tbody tr:nth-child(even) { background: rgba(248,250,252,.7); }
+        .reg-panel { background: linear-gradient(135deg, #f8fafc, #eef4ff); border: 1px solid #dbe5f7; border-radius: 1.25rem; padding: 1.25rem; }
+        .print-only { display: none; }
+        .pos-1 td:first-child { color: #b45309 !important; } .pos-2 td:first-child { color: #64748b !important; } .pos-3 td:first-child { color: #9a3412 !important; }
+        /* ===== V7: impressão em paisagem ===== */
+        @media print {
+            @page { size: A4 landscape; margin: 8mm 8mm 10mm 8mm; @bottom-center { content: "Página " counter(page) " de " counter(pages); font: 8pt sans-serif; color: #64748b; } }
+            body { background: #fff !important; font-family: Arial, Helvetica, sans-serif !important; }
+            .print-only { display: block !important; }
+            .print-header { display: flex !important; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #0055a4; padding-bottom: 2.5mm; margin-bottom: 4mm; }
+            .ph-brand { font-size: 9pt; font-weight: 900; letter-spacing: .2em; color: #0055a4; }
+            .ph-title { font-size: 18pt; font-weight: 900; text-transform: uppercase; line-height: 1.1; color: #0f172a; }
+            .ph-sub { font-size: 10pt; font-weight: 700; text-transform: uppercase; color: #475569; margin-top: 1mm; }
+            .ph-meta { text-align: right; font-size: 8.5pt; color: #475569; line-height: 1.5; }
+            .results-grid { display: grid !important; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; }
+            .results-grid > * { margin: 0 !important; }
+            .result-card { break-inside: avoid; page-break-inside: avoid; border: 1px solid #94a3b8 !important; border-radius: 2mm !important; box-shadow: none !important; }
+            .result-card > div:first-child { padding: 1.8mm 3mm !important; background: #0f172a !important; }
+            .result-card > div:first-child h3 { color: #fff !important; font-size: 10.5pt !important; }
+            .result-card table { font-size: 8.5pt !important; width: 100%; }
+            .result-card th { padding: 1.2mm 2mm !important; font-size: 7pt !important; background: #f1f5f9 !important; }
+            .result-card td { padding: 1mm 2mm !important; line-height: 1.2 !important; font-size: 8.5pt !important; }
+            .result-card td * { font-size: 8.5pt !important; }
+            .pos-1 { background: #fef3c7 !important; } .pos-2 { background: #e2e8f0 !important; } .pos-3 { background: #fde4d0 !important; }
+            .print-signatures { display: flex !important; justify-content: space-around; gap: 20mm; margin-top: 12mm; break-inside: avoid; }
+            .print-signatures div { flex: 1; border-top: 1px solid #334155; text-align: center; padding-top: 1.5mm; font-size: 8pt; color: #334155; }
+            section[x-show*="knockouts"] .grid { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 3mm !important; padding: 3mm !important; border-radius: 0 !important; }
+            section[x-show*="knockouts"] .border-2 { break-inside: avoid; border-width: 1px !important; border-radius: 2mm !important; }
+            section[x-show*="knockouts"] table { font-size: 8pt !important; }
+            section[x-show*="knockouts"] th, section[x-show*="knockouts"] td { padding: 1.3mm 2mm !important; }
+            section[x-show*="knockouts"] input { border: 0 !important; background: transparent !important; }
+            section[x-show*="knockouts"] .rounded-t-3xl { border-radius: 0 !important; padding: 3mm 4mm !important; }
+            table tbody tr:nth-child(even) { background: transparent; }
+        }
     </style>
 </head>
 <body class="bg-slate-50 font-sans min-h-screen" x-data="bmxApp()" x-init="init()">
@@ -24,6 +89,9 @@
         </div>
     </div>
 
+    <!-- STATUS DE SINCRONIZAÇÃO -->
+    <div x-show="syncMsg" x-text="syncMsg" x-cloak class="no-print fixed bottom-4 right-4 max-w-sm bg-slate-900 text-white text-sm font-bold px-4 py-3 rounded-xl shadow-2xl z-[300]"></div>
+
     <!-- AUTH MODAL (ADMIN PASSWORD) -->
     <div x-show="showAuthModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md flex items-center justify-center z-[100]" x-cloak>
         <div class="bg-white p-8 rounded-3xl w-full max-w-sm shadow-2xl text-center">
@@ -31,13 +99,34 @@
                 <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
                     <span class="text-3xl">🔐</span>
                 </div>
-                <h3 class="text-xl font-black text-slate-800 uppercase">Área do Administrador</h3>
+                <h3 class="text-xl font-black text-slate-800 uppercase">Área do Administrador Master</h3>
                 <p class="text-sm text-slate-500 mt-1">Insira a senha para acessar o painel</p>
             </div>
             <input type="password" x-model="authPassword" @keyup.enter="login()" placeholder="SENHA" class="w-full border-2 border-slate-100 rounded-xl p-4 text-center font-black mb-4 focus:border-blue-500 outline-none">
             <div class="flex flex-col gap-2">
                 <button @click="login()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-black shadow-lg hover:bg-blue-700 transition">ENTRAR</button>
                 <button @click="showAuthModal = false" class="w-full text-slate-400 font-bold text-sm py-2">VOLTAR AO MODO PÚBLICO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL (ORGANIZER) -->
+    <div x-show="showOrganizerAuthModal" class="fixed inset-0 bg-slate-900/90 backdrop-blur-md flex items-center justify-center z-[100]" x-cloak>
+        <div class="bg-white p-8 rounded-3xl w-full max-w-sm shadow-2xl text-center">
+            <div class="mb-6">
+                <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-3xl">🔑</span>
+                </div>
+                <h3 class="text-xl font-black text-slate-800 uppercase">Acesso Organizador</h3>
+                <p class="text-sm text-slate-500 mt-1">Insira suas credenciais</p>
+            </div>
+            <div class="space-y-3 mb-4">
+                <input type="email" x-model="organizerEmail" placeholder="EMAIL" class="w-full border-2 border-slate-100 rounded-xl p-4 text-center font-black focus:border-blue-500 outline-none">
+                <input type="password" x-model="organizerPassword" @keyup.enter="organizerLogin()" placeholder="SENHA" class="w-full border-2 border-slate-100 rounded-xl p-4 text-center font-black focus:border-blue-500 outline-none">
+            </div>
+            <div class="flex flex-col gap-2">
+                <button @click="organizerLogin()" class="w-full bg-green-600 text-white py-3 rounded-xl font-black shadow-lg hover:bg-green-700 transition">ENTRAR</button>
+                <button @click="showOrganizerAuthModal = false" class="w-full text-slate-400 font-bold text-sm py-2">VOLTAR AO MODO PÚBLICO</button>
             </div>
         </div>
     </div>
@@ -61,7 +150,7 @@
 
     <!-- EDIT RIDER MODAL -->
     <div x-show="showEditRiderModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-[100]" x-cloak>
-        <div class="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl">
+        <div class="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto">
             <h3 class="text-2xl font-black mb-6 text-slate-800 uppercase">Editar Inscrição</h3>
             <div class="space-y-4">
                 <div>
@@ -79,7 +168,7 @@
                 <div>
                     <label class="text-[10px] font-black text-slate-400 uppercase">Categoria</label>
                     <select x-model="editingRider.category" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition">
-                        <template x-for="cat in getAvailableCategories()" :key="cat">
+                        <template x-for="cat in getEventCategories()" :key="cat">
                             <option :value="cat" x-text="cat"></option>
                         </template>
                     </select>
@@ -94,7 +183,7 @@
 
     <!-- NEW EVENT MODAL -->
     <div x-show="showNewEventModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50" x-cloak>
-        <div class="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl">
+        <div class="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto">
             <h3 class="text-2xl font-black mb-6 text-slate-800 uppercase">Criar Novo Evento</h3>
             <div class="space-y-4">
                 <div>
@@ -105,10 +194,65 @@
                     <label class="text-[10px] font-black text-slate-400 uppercase">Data do Evento</label>
                     <input type="date" x-model="newEvent.date" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition">
                 </div>
+                <div class="grid grid-cols-1 gap-4 p-4 rounded-2xl bg-blue-50/60 border border-blue-100">
+                    <p class="text-[10px] font-black text-blue-700 uppercase tracking-widest">Período de inscrições (opcional)</p>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase">Início das inscrições</label>
+                        <input type="datetime-local" x-model="newEvent.regStart" class="w-full border-2 border-slate-100 rounded-xl p-3 font-bold bg-white focus:border-blue-500 outline-none transition mt-1">
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-black text-slate-400 uppercase">Encerramento das inscrições</label>
+                        <input type="datetime-local" x-model="newEvent.regEnd" class="w-full border-2 border-slate-100 rounded-xl p-3 font-bold bg-white focus:border-blue-500 outline-none transition mt-1">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[10px] font-black text-slate-400 uppercase">Criar Acesso para Organizador?</label>
+                    <input type="checkbox" x-model="newEvent.createOrganizerAccess" class="mt-2">
+                </div>
+                <template x-if="newEvent.createOrganizerAccess">
+                    <div class="space-y-3 pt-3 border-t border-slate-200">
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase">Email do Organizador</label>
+                            <input type="email" x-model="newEvent.organizerEmail" placeholder="organizador@email.com" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition mt-2">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase">Senha do Organizador</label>
+                            <input type="password" x-model="newEvent.organizerPassword" placeholder="Senha" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition mt-2">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase">Data/Hora de Início do Acesso</label>
+                            <input type="datetime-local" x-model="newEvent.accessStart" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition mt-2">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-black text-slate-400 uppercase">Data/Hora de Fim do Acesso</label>
+                            <input type="datetime-local" x-model="newEvent.accessEnd" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition mt-2">
+                        </div>
+                    </div>
+                </template>
+            </div>
+            <div class="mt-8 flex justify-end gap-3 sticky bottom-0 bg-white pt-4 border-t">
+                <button @click="showNewEventModal = false; resetNewEvent()" class="px-6 py-2 font-bold text-slate-400">CANCELAR</button>
+                <button @click="createEvent()" class="bg-blue-600 text-white px-8 py-2 rounded-xl font-black shadow-lg hover:bg-blue-700 transition">CRIAR EVENTO</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MERGE CATEGORIES MODAL -->
+    <div x-show="showMergeCategoriesModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50" x-cloak>
+        <div class="bg-white p-8 rounded-3xl w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto">
+            <h3 class="text-2xl font-black mb-6 text-slate-800 uppercase">Juntar Categorias</h3>
+            <p class="text-sm text-slate-600 mb-4">Selecione as categorias que deseja juntar (correm juntas, resultados separados)</p>
+            <div class="space-y-2 mb-6">
+                <template x-for="cat in getMergeableCategories()" :key="cat">
+                    <label class="flex items-center gap-3 p-3 border border-slate-200 rounded-lg hover:bg-slate-50">
+                        <input type="checkbox" :value="cat" x-model="mergeSelectedCategories" class="w-4 h-4">
+                        <span class="font-semibold text-slate-900" x-text="cat"></span>
+                    </label>
+                </template>
             </div>
             <div class="mt-8 flex justify-end gap-3">
-                <button @click="showNewEventModal = false; newEvent = { name: '', date: '' }" class="px-6 py-2 font-bold text-slate-400">CANCELAR</button>
-                <button @click="createEvent()" class="bg-blue-600 text-white px-8 py-2 rounded-xl font-black shadow-lg hover:bg-blue-700 transition">CRIAR EVENTO</button>
+                <button @click="showMergeCategoriesModal = false; mergeSelectedCategories = []" class="px-6 py-2 font-bold text-slate-400">CANCELAR</button>
+                <button @click="mergeCategories()" class="bg-blue-600 text-white px-8 py-2 rounded-xl font-black shadow-lg hover:bg-blue-700 transition">JUNTAR CATEGORIAS</button>
             </div>
         </div>
     </div>
@@ -119,8 +263,8 @@
             <div class="p-6">
                 <h1 class="text-2xl font-black tracking-tighter text-blue-400 italic">DUBEL BMX</h1>
                 <div class="flex items-center gap-2 mt-2">
-                    <span :class="isAdmin ? 'bg-red-500' : 'bg-green-500'" class="w-2 h-2 rounded-full animate-pulse"></span>
-                    <span class="text-[10px] font-black uppercase tracking-widest" x-text="isAdmin ? 'Modo Administrador' : 'Modo Público'"></span>
+                    <span :class="isAdmin ? 'bg-red-500' : (isOrganizer ? 'bg-green-500' : 'bg-blue-500')" class="w-2 h-2 rounded-full animate-pulse"></span>
+                    <span class="text-[10px] font-black uppercase tracking-widest" x-text="isAdmin ? 'Admin Master' : (isOrganizer ? 'Organizador Local' : 'Modo Público')"></span>
                 </div>
             </div>
 
@@ -130,7 +274,7 @@
                     🏁 <span>Eventos Ativos</span>
                 </button>
 
-                <template x-if="activeEvent">
+                <template x-if="activeEvent && !isAdmin && !isOrganizer">
                     <div class="pt-4 space-y-2 border-t border-slate-800">
                         <p class="px-4 py-1 text-[10px] font-black text-blue-300 truncate uppercase" x-text="activeEvent.name"></p>
                         
@@ -149,15 +293,32 @@
                     </div>
                 </template>
 
-                <!-- ADMIN NAV (Visible only if isAdmin) -->
+                <!-- ORGANIZER NAV -->
+                <template x-if="isOrganizer && activeEvent">
+                    <div class="pt-4 space-y-2 border-t border-slate-800">
+                        <p class="px-4 py-1 text-[10px] font-black text-green-300 truncate uppercase" x-text="activeEvent.name"></p>
+                        
+                        <button @click="currentView = 'public_riders'" :class="currentView === 'public_riders' ? 'bg-green-600' : 'hover:bg-slate-800'" class="w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                            👥 <span>Inscritos</span>
+                        </button>
+                        <button @click="currentView = 'public_motos'" :class="currentView === 'public_motos' ? 'bg-green-600' : 'hover:bg-slate-800'" class="w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                            🚴 <span>Baterias</span>
+                        </button>
+                        <button @click="currentView = 'public_knockouts'" :class="currentView === 'public_knockouts' ? 'bg-green-600' : 'hover:bg-slate-800'" class="w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                            ⚡ <span>Eliminatórias</span>
+                        </button>
+                        <button @click="currentView = 'public_results'" :class="currentView === 'public_results' ? 'bg-green-600' : 'hover:bg-slate-800'" class="w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
+                            🏆 <span>Resultados</span>
+                        </button>
+                    </div>
+                </template>
+
+                <!-- ADMIN NAV -->
                 <template x-if="isAdmin">
                     <div class="pt-8 space-y-2 border-t-2 border-slate-700">
                         <p class="px-4 py-1 text-[10px] font-black text-red-400 uppercase tracking-widest">Painel Admin</p>
                         <button @click="currentView = 'admin_events'" :class="currentView === 'admin_events' ? 'bg-red-600' : 'hover:bg-slate-800'" class="w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
                             ⚙️ <span>Gerenciar Eventos</span>
-                        </button>
-                        <button @click="currentView = 'admin_categories'" :class="currentView === 'admin_categories' ? 'bg-red-600' : 'hover:bg-slate-800'" class="w-full text-left px-4 py-3 rounded-lg transition flex items-center gap-3">
-                            🏷️ <span>Cat. Customizadas</span>
                         </button>
                         <button @click="showChangePasswordModal = true" class="w-full text-left px-4 py-3 rounded-lg hover:bg-slate-800 transition flex items-center gap-3">
                             🔑 <span>Trocar Senha</span>
@@ -166,18 +327,35 @@
                 </template>
             </nav>
 
-            <div class="mt-auto p-6 space-y-4">
-                <template x-if="!isAdmin">
-                    <button @click="showAuthModal = true" class="w-full bg-slate-800 text-xs font-black py-3 rounded-xl border border-slate-700 hover:bg-slate-700 transition uppercase tracking-widest">Acesso Admin</button>
+            <div class="mt-auto p-6 space-y-3">
+                <template x-if="!isAdmin && !isOrganizer">
+                    <button @click="showAuthModal = true" class="w-full bg-slate-800 text-xs font-black py-3 rounded-xl border border-slate-700 hover:bg-slate-700 transition uppercase tracking-widest">🔐 Acesso Admin</button>
+                </template>
+                <template x-if="!isAdmin && !isOrganizer">
+                    <button @click="showOrganizerAuthModal = true" class="w-full bg-slate-800 text-xs font-black py-3 rounded-xl border border-slate-700 hover:bg-slate-700 transition uppercase tracking-widest">🔑 Acesso Organizador</button>
                 </template>
                 <template x-if="isAdmin">
                     <button @click="logout()" class="w-full bg-red-900/50 text-xs font-black py-3 rounded-xl border border-red-800 hover:bg-red-800 transition uppercase tracking-widest">Sair do Admin</button>
+                </template>
+                <template x-if="isOrganizer">
+                    <button @click="logout()" class="w-full bg-green-900/50 text-xs font-black py-3 rounded-xl border border-green-800 hover:bg-green-800 transition uppercase tracking-widest">Sair do Organizador</button>
                 </template>
             </div>
         </aside>
 
         <!-- Main Content Area -->
         <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+            <div class="print-only print-header" x-show="activeEvent">
+                <div>
+                    <div class="ph-brand">DUBEL BMX</div>
+                    <div class="ph-title" x-text="activeEvent?.name"></div>
+                    <div class="ph-sub" x-text="printTitle()"></div>
+                </div>
+                <div class="ph-meta">
+                    <div x-text="fmtEventDate(activeEvent?.date)"></div>
+                    <div>Emitido em <span x-text="new Date().toLocaleString('pt-BR')"></span></div>
+                </div>
+            </div>
             
             <!-- VIEW: PUBLIC EVENTS -->
             <section x-show="currentView === 'public_events'" x-cloak>
@@ -193,10 +371,11 @@
                                     <div class="bg-blue-50 text-blue-600 p-3 rounded-2xl">
                                         <span class="text-2xl">🏆</span>
                                     </div>
-                                    <span :class="event.registrations_closed ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'" class="text-[10px] font-black px-3 py-1 rounded-full uppercase" x-text="event.registrations_closed ? 'Inscrições Encerradas' : 'Inscrições Abertas'"></span>
+                                    <span :class="regBadgeClass(event)" class="text-[10px] font-black px-3 py-1 rounded-full uppercase" x-text="getRegistrationStatus(event).label"></span>
                                 </div>
                                 <h3 class="text-2xl font-black text-slate-900 uppercase leading-tight" x-text="event.name"></h3>
-                                <p class="text-slate-400 font-bold mt-2" x-text="event.date || 'DATA A DEFINIR'"></p>
+                                <p class="text-slate-400 font-bold mt-2" x-text="event.date ? fmtEventDate(event.date) : 'DATA A DEFINIR'"></p>
+                                <p class="text-xs font-semibold text-slate-500 mt-2" x-text="getRegistrationStatus(event).detail"></p>
                             </div>
                             <div class="bg-slate-50 px-8 py-4 flex justify-between items-center border-t border-slate-100">
                                 <span class="text-xs font-black text-slate-400 uppercase"><span x-text="event.riders.length"></span> Inscritos</span>
@@ -212,54 +391,205 @@
                 </div>
             </section>
 
+            <!-- VIEW: ADMIN EVENTS -->
+            <section x-show="currentView === 'admin_events'" x-cloak>
+                <div class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-4xl font-black text-slate-900 uppercase tracking-tighter">Gerenciar Eventos</h2>
+                        <p class="text-slate-500 font-medium mt-2">Crie eventos e gerencie acessos de organizadores</p>
+                    </div>
+                    <button @click="showNewEventModal = true" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-black shadow-lg hover:bg-blue-700 transition">➕ Novo Evento</button>
+                </div>
+
+                <div class="space-y-6">
+                    <template x-for="event in events" :key="event.id">
+                        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8">
+                            <div class="flex justify-between items-start mb-6">
+                                <div>
+                                    <h3 class="text-2xl font-black text-slate-900" x-text="event.name"></h3>
+                                    <p class="text-slate-400 font-bold mt-2">📅 <span x-text="event.date || 'Data a definir'"></span></p>
+                                </div>
+                                <button @click="deleteEvent(event.id)" class="text-red-500 hover:text-red-700 font-black text-2xl">🗑️</button>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-4 mb-6">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <p class="text-xs text-blue-600 font-semibold">Inscritos</p>
+                                    <p class="text-2xl font-black text-blue-900 mt-1" x-text="event.riders.length"></p>
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <p class="text-xs text-green-600 font-semibold">Baterias</p>
+                                    <p class="text-2xl font-black text-green-900 mt-1" x-text="event.motos.length"></p>
+                                </div>
+                                <div class="bg-purple-50 p-4 rounded-lg">
+                                    <p class="text-xs text-purple-600 font-semibold">Organizadores</p>
+                                    <p class="text-2xl font-black text-purple-900 mt-1" x-text="getEventOrganizers(event.id).length"></p>
+                                </div>
+                            </div>
+
+                            <div class="reg-panel mb-6 no-print">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                    <div>
+                                        <h4 class="font-black text-slate-900 uppercase text-sm tracking-wide">⏱️ Controle de Inscrições</h4>
+                                        <p class="text-xs text-slate-500 mt-1" x-text="getRegistrationStatus(event).detail"></p>
+                                    </div>
+                                    <span :class="regBadgeClass(event)" class="text-[10px] font-black px-3 py-1 rounded-full uppercase" x-text="getRegistrationStatus(event).label"></span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="text-[10px] font-black text-slate-400 uppercase">Início das inscrições</label>
+                                        <input type="datetime-local" x-model="event.registration_start" @change="onRegDatesChange(event)" class="w-full border-2 border-slate-100 rounded-xl p-3 font-bold bg-white focus:border-blue-500 outline-none mt-1 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] font-black text-slate-400 uppercase">Encerramento das inscrições</label>
+                                        <input type="datetime-local" x-model="event.registration_end" @change="onRegDatesChange(event)" class="w-full border-2 border-slate-100 rounded-xl p-3 font-bold bg-white focus:border-blue-500 outline-none mt-1 text-sm">
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mt-4">
+                                    <button @click="openRegistrationsNow(event)" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black text-xs uppercase hover:bg-green-700">▶ Abrir agora</button>
+                                    <button @click="closeRegistrationsNow(event)" class="bg-red-600 text-white px-4 py-2 rounded-lg font-black text-xs uppercase hover:bg-red-700">⏹ Encerrar agora</button>
+                                    <button @click="clearRegistrationDates(event)" class="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-lg font-black text-xs uppercase hover:bg-slate-50">Limpar prazos</button>
+                                </div>
+                            </div>
+                            <!-- QUICK ACCESS BUTTONS -->
+                            <div class="grid grid-cols-4 gap-2 mb-6 pb-6 border-b border-slate-200">
+                                <button @click="selectEventAdmin(event); currentView = 'public_riders'" class="bg-blue-50 text-blue-600 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-blue-100 transition">👥 Inscritos</button>
+                                <button @click="selectEventAdmin(event); currentView = 'public_motos'" class="bg-green-50 text-green-600 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-green-100 transition">🚴 Baterias</button>
+                                <button @click="selectEventAdmin(event); currentView = 'public_knockouts'" class="bg-purple-50 text-purple-600 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-purple-100 transition">⚡ Elim.</button>
+                                <button @click="selectEventAdmin(event); currentView = 'public_results'" class="bg-amber-50 text-amber-600 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-amber-100 transition">🏆 Result.</button>
+                            </div>
+
+                            <!-- ORGANIZERS LIST -->
+                            <div>
+                                <h4 class="font-black text-slate-900 mb-4">Acessos de Organizadores</h4>
+                                <template x-if="getEventOrganizers(event.id).length === 0">
+                                    <p class="text-sm text-slate-500">Nenhum organizador atribuído a este evento.</p>
+                                </template>
+                                <template x-for="org in getEventOrganizers(event.id)" :key="org.id">
+                                    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-lg mb-2 border border-slate-200">
+                                        <div class="flex-1">
+                                            <p class="font-bold text-slate-900" x-text="org.email"></p>
+                                            <p class="text-xs text-slate-500 mt-1">
+                                                <span x-text="formatDate(org.access_start)"></span> até <span x-text="formatDate(org.access_end)"></span>
+                                            </p>
+                                        </div>
+                                        <div class="flex items-center gap-3">
+                                            <span :class="getOrganizerStatusClass(org)" class="text-xs font-black px-3 py-1 rounded-full" x-text="getOrganizerStatus(org)"></span>
+                                            <template x-if="!org.revoked_at && isOrganizerAccessActive(org)">
+                                                <button @click="revokeAccess(org.id)" class="text-red-500 hover:text-red-700 font-black">🗑️</button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+
             <!-- VIEW: PUBLIC RIDERS (Registration + List) -->
             <section x-show="currentView === 'public_riders'" x-cloak>
+                <div x-show="(isAdmin || isOrganizer) && activeEvent" class="mb-8">
+                    <div class="reg-panel mb-6 no-print">
+                                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                                    <div>
+                                        <h4 class="font-black text-slate-900 uppercase text-sm tracking-wide">⏱️ Controle de Inscrições</h4>
+                                        <p class="text-xs text-slate-500 mt-1" x-text="getRegistrationStatus(activeEvent).detail"></p>
+                                    </div>
+                                    <span :class="regBadgeClass(activeEvent)" class="text-[10px] font-black px-3 py-1 rounded-full uppercase" x-text="getRegistrationStatus(activeEvent).label"></span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="text-[10px] font-black text-slate-400 uppercase">Início das inscrições</label>
+                                        <input type="datetime-local" x-model="activeEvent.registration_start" @change="onRegDatesChange(activeEvent)" class="w-full border-2 border-slate-100 rounded-xl p-3 font-bold bg-white focus:border-blue-500 outline-none mt-1 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="text-[10px] font-black text-slate-400 uppercase">Encerramento das inscrições</label>
+                                        <input type="datetime-local" x-model="activeEvent.registration_end" @change="onRegDatesChange(activeEvent)" class="w-full border-2 border-slate-100 rounded-xl p-3 font-bold bg-white focus:border-blue-500 outline-none mt-1 text-sm">
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-2 mt-4">
+                                    <button @click="openRegistrationsNow(activeEvent)" class="bg-green-600 text-white px-4 py-2 rounded-lg font-black text-xs uppercase hover:bg-green-700">▶ Abrir agora</button>
+                                    <button @click="closeRegistrationsNow(activeEvent)" class="bg-red-600 text-white px-4 py-2 rounded-lg font-black text-xs uppercase hover:bg-red-700">⏹ Encerrar agora</button>
+                                    <button @click="clearRegistrationDates(activeEvent)" class="bg-white border border-slate-200 text-slate-600 px-4 py-2 rounded-lg font-black text-xs uppercase hover:bg-slate-50">Limpar prazos</button>
+                                </div>
+                            </div>
+                            </div>
+                <div x-show="isAdmin || isOrganizer" class="bg-white rounded-3xl shadow-sm border border-amber-200 p-6 mb-8">
+                    <div class="flex flex-col md:flex-row md:items-end gap-4">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-black text-slate-900 uppercase">Categorias próprias deste evento</h3>
+                            <p class="text-sm text-slate-500 mt-1">Crie categorias fora do padrão CBC. Elas ficam disponíveis para inscrição neste evento.</p>
+                            <input type="text" x-model="newCustomCategory" @keyup.enter="addCustomCategory()" maxlength="60" placeholder="Ex.: Open Feminino, BMX Pais e Filhos" class="w-full border-2 border-slate-100 rounded-xl p-3 font-bold bg-slate-50 focus:bg-white focus:border-amber-500 outline-none transition mt-3">
+                        </div>
+                        <button @click="addCustomCategory()" class="bg-amber-500 text-white px-6 py-3 rounded-xl font-black shadow hover:bg-amber-600 transition">➕ CRIAR CATEGORIA</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-4">
+                        <template x-for="cat in (activeEvent?.customCategories || [])" :key="cat">
+                            <span class="inline-flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-900 px-3 py-2 rounded-lg text-sm font-bold">
+                                <span x-text="cat"></span>
+                                <button @click="removeCustomCategory(cat)" class="text-red-600 hover:text-red-800 font-black" title="Excluir categoria">×</button>
+                            </span>
+                        </template>
+                        <span x-show="!(activeEvent?.customCategories || []).length" class="text-xs text-slate-400">Nenhuma categoria própria criada.</span>
+                    </div>
+                </div>
                 <div class="flex flex-col lg:flex-row gap-8">
                     <!-- Registration Form -->
                     <div class="w-full lg:w-1/3">
-                        <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 sticky top-8">
-                            <h3 class="text-2xl font-black text-slate-900 mb-6 uppercase">Inscrição Online</h3>
-                            
-                            <template x-if="activeEvent?.registrations_closed">
-                                <div class="bg-red-50 border-2 border-red-100 p-6 rounded-2xl text-center">
-                                    <span class="text-4xl mb-4 block">🚫</span>
-                                    <p class="text-red-700 font-black uppercase">Inscrições Encerradas para este evento.</p>
+                        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 sticky top-8">
+                            <h3 class="text-2xl font-black text-slate-900 uppercase mb-4">Inscrição</h3>
+                            <div :class="'text-xs font-bold rounded-xl px-4 py-3 mb-5 ' + regBannerClass(activeEvent)">
+                                <div class="uppercase tracking-wide" x-text="getRegistrationStatus(activeEvent).label"></div>
+                                <div class="font-medium opacity-80 mt-0.5" x-text="getRegistrationStatus(activeEvent).detail"></div>
+                            </div>
+                            <div class="space-y-4" :class="registrationLocked() ? 'opacity-50 select-none' : ''" :inert="registrationLocked()">
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase">Nome Completo</label>
+                                    <input type="text" x-model="newRider.name" placeholder="Seu nome" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition mt-2">
                                 </div>
-                            </template>
-
-                            <template x-if="!activeEvent?.registrations_closed">
-                                <div class="space-y-4">
-                                    <div>
-                                        <label class="text-[10px] font-black text-slate-400 uppercase">Nome Completo</label>
-                                        <input type="text" x-model="newRider.name" class="w-full border-2 border-slate-50 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition">
-                                    </div>
-                                    <div>
-                                        <label class="text-[10px] font-black text-slate-400 uppercase">Número da Placa</label>
-                                        <input type="text" x-model="newRider.plate" class="w-full border-2 border-slate-50 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition">
-                                    </div>
-                                    <div>
-                                        <label class="text-[10px] font-black text-slate-400 uppercase">Equipe / Clube</label>
-                                        <input type="text" x-model="newRider.team" class="w-full border-2 border-slate-50 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition">
-                                    </div>
-                                    <div>
-                                        <label class="text-[10px] font-black text-slate-400 uppercase">Categoria</label>
-                                        <select x-model="newRider.category" class="w-full border-2 border-slate-50 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition">
-                                            <option value="">SELECIONE...</option>
-                                            <optgroup label="Categorias do Evento">
-                                                <template x-for="cat in getAvailableCategories()" :key="cat">
-                                                    <option :value="cat" x-text="cat"></option>
-                                                </template>
-                                            </optgroup>
-                                        </select>
-                                    </div>
-                                    <button @click="publicRegister()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black shadow-lg hover:bg-blue-700 transition mt-4 uppercase">Confirmar Inscrição</button>
-                                    <p class="text-[10px] text-slate-400 text-center font-bold mt-4 uppercase">Após confirmar, apenas o administrador poderá alterar seus dados.</p>
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase">Número da Placa</label>
+                                    <input type="text" x-model="newRider.plate" placeholder="Ex: 123" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition mt-2">
+                                    <p class="text-[10px] text-slate-400 mt-2">Informe o número desejado; se deixar em branco, será sorteado automaticamente.</p>
                                 </div>
-                            </template>
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase">Equipe / Clube</label>
+                                    <input type="text" x-model="newRider.team" placeholder="Sua equipe" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition mt-2">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-black text-slate-400 uppercase">Categoria</label>
+                                    <select x-model="newRider.category" class="w-full border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition mt-2">
+                                        <option value="">Selecione uma categoria</option>
+                                        <optgroup label="Championship">
+                                            <template x-for="cat in uciCategories.championship" :key="cat">
+                                                <option :value="cat" x-text="cat"></option>
+                                            </template>
+                                        </optgroup>
+                                        <optgroup label="Challenger">
+                                            <template x-for="cat in uciCategories.challenge" :key="cat">
+                                                <option :value="cat" x-text="cat"></option>
+                                            </template>
+                                        </optgroup>
+                                        <optgroup label="Cruiser">
+                                            <template x-for="cat in uciCategories.cruiser" :key="cat">
+                                                <option :value="cat" x-text="cat"></option>
+                                            </template>
+                                        </optgroup>
+                                        <optgroup label="Categorias próprias do evento" x-show="(activeEvent?.customCategories || []).length > 0">
+                                            <template x-for="cat in (activeEvent?.customCategories || [])" :key="cat">
+                                                <option :value="cat" x-text="cat"></option>
+                                            </template>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                <button @click="publicRegister()" :disabled="loading || registrationLocked()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-black shadow-lg hover:bg-blue-700 transition disabled:opacity-50">INSCREVER-SE</button>
+                            </div>
                         </div>
                     </div>
+
                     <!-- Riders List -->
-                    <div class="flex-1">
+                    <div class="w-full lg:w-2/3">
                         <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                             <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
                                 <h3 class="font-black text-slate-900 uppercase">Pilotos Confirmados</h3>
@@ -272,7 +602,7 @@
                                         <th class="p-4">Nome</th>
                                         <th class="p-4">Equipe</th>
                                         <th class="p-4">Categoria</th>
-                                        <template x-if="isAdmin">
+                                        <template x-if="isAdmin || isOrganizer">
                                             <th class="p-4 text-right">Ações</th>
                                         </template>
                                     </tr>
@@ -284,7 +614,7 @@
                                             <td class="p-4 font-bold text-slate-800" x-text="rider.name"></td>
                                             <td class="p-4 font-medium text-slate-400 text-sm" x-text="rider.team || '---'"></td>
                                             <td class="p-4"><span class="bg-blue-50 text-blue-700 px-2 py-1 rounded text-[10px] font-black uppercase" x-text="rider.category"></span></td>
-                                            <template x-if="isAdmin">
+                                            <template x-if="isAdmin || isOrganizer">
                                                 <td class="p-4 text-right">
                                                     <div class="flex justify-end gap-2">
                                                         <button @click="editRider(index)" class="text-blue-600 hover:text-blue-800 p-1">✏️</button>
@@ -306,22 +636,47 @@
                 <div class="flex justify-between items-center mb-8 no-print">
                     <h2 class="text-3xl font-black text-slate-900 uppercase">Baterias (Motos)</h2>
                     <div class="flex gap-2">
-                        <template x-if="isAdmin">
+                        <template x-if="isAdmin || isOrganizer">
                             <button @click="generateMotos()" class="bg-red-600 text-white px-6 py-2 rounded-xl font-black shadow-lg hover:bg-red-700 transition uppercase text-sm">Gerar Baterias</button>
+                        </template>
+                        <template x-if="isAdmin || isOrganizer">
+                            <button @click="clearMotos()" class="bg-amber-600 text-white px-6 py-2 rounded-xl font-black shadow-lg hover:bg-amber-700 transition uppercase text-sm">Apagar Súmulas</button>
+                        </template>
+                        <template x-if="isAdmin || isOrganizer">
+                            <button @click="showMergeCategoriesModal = true" class="bg-purple-600 text-white px-6 py-2 rounded-xl font-black shadow-lg hover:bg-purple-700 transition uppercase text-sm">Juntar Categorias</button>
                         </template>
                         <button onclick="window.print()" class="bg-slate-800 text-white px-6 py-2 rounded-xl font-black shadow-lg hover:bg-slate-700 transition uppercase text-sm">Imprimir</button>
                     </div>
                 </div>
 
-                <div class="space-y-12">
+                <div class="bg-white border border-purple-200 rounded-2xl p-5 mb-8 no-print">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <h3 class="font-black text-slate-900 uppercase">Junções ativas</h3>
+                        <span class="text-xs text-slate-500">As categorias agrupadas correm juntas; os resultados permanecem separados.</span>
+                    </div>
+                    <template x-if="getEventCategoryMerges().length === 0">
+                        <p class="text-sm text-slate-400">Nenhuma categoria está juntada neste evento.</p>
+                    </template>
+                    <div class="flex flex-wrap gap-3">
+                        <template x-for="(group, index) in getEventCategoryMerges()" :key="group.join('|')">
+                            <div class="inline-flex items-center gap-2 bg-purple-50 border border-purple-200 text-purple-900 px-3 py-2 rounded-xl">
+                                <span class="font-bold" x-text="group.join(' + ')"></span>
+                                <template x-if="isAdmin || isOrganizer">
+                                    <button @click="removeCategoryMerge(index)" class="text-red-600 hover:text-red-800 font-black" title="Desfazer junção">×</button>
+                                </template>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+                <div id="motos-print-area" class="space-y-12">
                     <template x-for="round in [1, 2, 3]" :key="round">
-                        <div>
-                            <div class="bg-uci-blue text-white p-4 rounded-t-3xl flex justify-between items-center">
+                        <div class="motos-round">
+                            <div class="bg-uci-blue text-white p-4 rounded-t-3xl flex justify-between items-center motos-round-title">
                                 <h3 class="text-xl font-black uppercase tracking-widest">Round <span x-text="round"></span></h3>
                             </div>
-                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 p-6 bg-white border-x border-b border-slate-200 rounded-b-3xl">
+                            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 p-6 bg-white border-x border-b border-slate-200 rounded-b-3xl motos-print-grid">
                                 <template x-for="moto in activeEvent?.motos.filter(m => m.round === round)" :key="moto.heatNumber">
-                                    <div class="border-2 border-slate-100 rounded-2xl overflow-hidden">
+                                    <div class="border-2 border-slate-100 rounded-2xl overflow-hidden moto-print-card">
                                         <div class="bg-slate-900 text-white p-3 flex justify-between items-center">
                                             <span class="text-xs font-black uppercase" x-text="moto.category"></span>
                                             <span class="bg-blue-600 px-2 py-0.5 rounded text-[10px] font-black">#<span x-text="moto.heatNumber"></span></span>
@@ -340,9 +695,14 @@
                                                     <tr>
                                                         <td class="p-2 text-center font-black text-slate-300" x-text="idx + 1"></td>
                                                         <td class="p-2 font-black text-blue-600" x-text="rider.plate"></td>
-                                                        <td class="p-2 font-bold text-slate-700 truncate" x-text="rider.name"></td>
+                                                        <td class="p-2 font-bold text-slate-700">
+                                                            <div class="truncate" x-text="rider.name"></div>
+                                                            <template x-if="isMergedMoto(moto) && rider.category">
+                                                                <span class="rider-cat" x-text="rider.category"></span>
+                                                            </template>
+                                                        </td>
                                                         <td class="p-1">
-                                                            <input type="number" x-model.number="rider.result" :disabled="!isAdmin" class="w-full text-center font-black border rounded p-1 focus:border-blue-500 outline-none" @change="saveResults()">
+                                                            <input type="number" x-model.number="rider.result" :disabled="!isAdmin && !isOrganizer" class="w-full text-center font-black border rounded p-1 focus:border-blue-500 outline-none" @change="saveResults()">
                                                         </td>
                                                     </tr>
                                                 </template>
@@ -362,7 +722,7 @@
                 <div class="flex justify-between items-center mb-8 no-print">
                     <h2 class="text-3xl font-black text-slate-900 uppercase">Eliminatórias</h2>
                     <div class="flex gap-2">
-                        <template x-if="isAdmin">
+                        <template x-if="isAdmin || isOrganizer">
                             <button @click="generateNextPhase()" class="bg-red-600 text-white px-6 py-2 rounded-xl font-black shadow-lg hover:bg-red-700 transition uppercase text-sm">Gerar Próxima Fase</button>
                         </template>
                         <button onclick="window.print()" class="bg-slate-800 text-white px-6 py-2 rounded-xl font-black shadow-lg hover:bg-slate-700 transition uppercase text-sm">Imprimir</button>
@@ -399,7 +759,7 @@
                                                             <td class="p-2 font-black text-blue-600" x-text="rider.plate"></td>
                                                             <td class="p-2 font-bold text-slate-700 truncate" x-text="rider.name"></td>
                                                             <td class="p-1">
-                                                                <input type="number" x-model.number="rider.result" :disabled="!isAdmin" class="w-full text-center font-black border rounded p-1 focus:border-blue-500 outline-none" @change="saveResults()">
+                                                                <input type="number" x-model.number="rider.result" :disabled="!isAdmin && !isOrganizer" class="w-full text-center font-black border rounded p-1 focus:border-blue-500 outline-none" @change="saveResults()">
                                                             </td>
                                                         </tr>
                                                     </template>
@@ -422,10 +782,10 @@
                     <button onclick="window.print()" class="bg-slate-800 text-white px-6 py-2 rounded-xl font-black shadow-lg hover:bg-slate-700 transition uppercase text-sm">Imprimir</button>
                 </div>
 
-                <div class="space-y-8">
+                <div class="space-y-8 results-grid">
                     <template x-for="cat in getActiveCategories()" :key="cat">
-                        <template x-if="hasFinalResults(cat) || isAdmin">
-                            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <template x-if="hasFinalResults(cat) || isAdmin || isOrganizer">
+                            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden result-card">
                                 <div class="bg-slate-50 p-6 border-b border-slate-100 flex justify-between items-center">
                                     <h3 class="text-xl font-black text-slate-900 uppercase" x-text="cat"></h3>
                                     <template x-if="!hasFinalResults(cat)">
@@ -444,19 +804,12 @@
                                     </thead>
                                     <tbody class="divide-y divide-slate-50">
                                         <template x-for="(rider, index) in calculateCategoryRankings(cat)" :key="rider.plate">
-                                            <tr class="hover:bg-blue-50/20 transition">
-                                                <td class="p-4 font-black">
-                                                    <template x-if="index === 0"><span class="text-2xl">🥇</span></template>
-                                                    <template x-if="index === 1"><span class="text-2xl">🥈</span></template>
-                                                    <template x-if="index === 2"><span class="text-2xl">🥉</span></template>
-                                                    <template x-if="index > 2"><span class="text-slate-400" x-text="index + 1"></span></template>
-                                                </td>
+                                            <tr class="hover:bg-blue-50/20" :class="index === 0 ? 'pos-1' : (index === 1 ? 'pos-2' : (index === 2 ? 'pos-3' : ''))">
+                                                <td class="p-4 font-black text-blue-600 text-lg" x-text="index + 1"></td>
                                                 <td class="p-4 font-bold text-slate-800" x-text="rider.name"></td>
                                                 <td class="p-4 font-black text-blue-600" x-text="rider.plate"></td>
-                                                <td class="p-4 font-medium text-slate-400 text-sm" x-text="rider.team"></td>
-                                                <td class="p-4">
-                                                    <span class="text-[10px] font-black px-2 py-1 rounded uppercase" :class="rider.lastPhase === 'FINAL' ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'" x-text="rider.lastPhase"></span>
-                                                </td>
+                                                <td class="p-4 text-slate-500 text-sm" x-text="rider.team || '---'"></td>
+                                                <td class="p-4"><span class="bg-blue-50 text-blue-700 px-2 py-1 rounded text-[10px] font-black uppercase" x-text="rider.phase || 'Inscrição'"></span></td>
                                             </tr>
                                         </template>
                                     </tbody>
@@ -464,63 +817,11 @@
                             </div>
                         </template>
                     </template>
-                    
-                    <template x-if="getActiveCategories().length > 0 && !getActiveCategories().some(cat => hasFinalResults(cat)) && !isAdmin">
-                        <div class="text-center py-20 bg-white rounded-3xl border-2 border-dashed border-slate-200">
-                            <span class="text-6xl mb-4 block">⏳</span>
-                            <h3 class="text-xl font-black text-slate-800 uppercase">Aguardando Resultados Finais</h3>
-                            <p class="text-slate-500">Os resultados oficiais serão exibidos assim que as finais forem concluídas.</p>
-                        </div>
-                    </template>
                 </div>
-            </section>
-
-            <!-- VIEW: ADMIN EVENTS -->
-            <section x-show="currentView === 'admin_events'" x-cloak>
-                <div class="flex justify-between items-center mb-8">
-                    <h2 class="text-3xl font-black text-slate-900 uppercase">Gerenciar Eventos</h2>
-                    <button @click="showNewEventModal = true" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-black shadow-lg hover:bg-blue-700 transition uppercase text-sm">+ Novo Evento</button>
-                </div>
-
-                <div class="grid grid-cols-1 gap-4">
-                    <template x-for="event in events" :key="event.id">
-                        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex justify-between items-center">
-                            <div>
-                                <div class="flex items-center gap-3">
-                                    <h3 class="text-xl font-black text-slate-800 uppercase" x-text="event.name"></h3>
-                                    <span :class="event.registrations_closed ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'" class="text-[10px] font-black px-2 py-0.5 rounded uppercase" x-text="event.registrations_closed ? 'Fechado' : 'Aberto'"></span>
-                                </div>
-                                <p class="text-sm text-slate-400 font-bold" x-text="event.date"></p>
-                            </div>
-                            <div class="flex gap-2">
-                                <button @click="toggleRegistrations(event)" :class="event.registrations_closed ? 'bg-green-50 text-green-600' : 'bg-amber-50 text-amber-600'" class="px-4 py-2 rounded-lg font-black text-xs uppercase transition" x-text="event.registrations_closed ? 'Abrir Inscrições' : 'Fechar Inscrições'"></button>
-                                <button @click="selectEventAdmin(event)" class="bg-slate-100 text-slate-600 px-4 py-2 rounded-lg font-black text-xs uppercase hover:bg-slate-200 transition">Gerenciar</button>
-                                <button @click="deleteEvent(event.id)" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg font-black text-xs uppercase hover:bg-red-100 transition">Excluir</button>
-                            </div>
-                        </div>
-                    </template>
-                </div>
-            </section>
-
-            <!-- VIEW: ADMIN CUSTOM CATEGORIES -->
-            <section x-show="currentView === 'admin_categories'" x-cloak>
-                <div class="mb-8">
-                    <h2 class="text-3xl font-black text-slate-900 uppercase">Categorias Customizadas</h2>
-                </div>
-                
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200 max-w-md">
-                    <div class="flex gap-2 mb-6">
-                        <input type="text" x-model="customCatName" placeholder="NOME DA CATEGORIA" class="flex-1 border-2 border-slate-100 rounded-xl p-4 font-bold bg-slate-50 focus:bg-white focus:border-blue-500 outline-none transition">
-                        <button @click="addCustomCategory()" class="bg-blue-600 text-white px-6 rounded-xl font-black shadow-lg hover:bg-blue-700 transition">ADD</button>
-                    </div>
-                    <div class="space-y-2">
-                        <template x-for="(cat, index) in customCategories" :key="index">
-                            <div class="flex justify-between items-center p-4 bg-slate-50 rounded-xl border border-slate-100">
-                                <span class="font-black text-slate-700 uppercase" x-text="cat"></span>
-                                <button @click="removeCustomCategory(index)" class="text-red-500 font-black hover:text-red-700">REMOVER</button>
-                            </div>
-                        </template>
-                    </div>
+                <div class="print-only print-signatures">
+                    <div>Diretor de Prova</div>
+                    <div>Comissário</div>
+                    <div>Organização</div>
                 </div>
             </section>
 
@@ -528,159 +829,378 @@
     </div>
 
     <script>
-        // CONFIGURAÇÃO SUPABASE
-        const SUPABASE_URL = 'https://tuxcphciucmxpgefzyyr.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_FcAin5W22qy_zYFDRa9ohQ_pgAGSvD0';
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        // =====================================================================
+        // CONFIGURAÇÃO DO SUPABASE  (Supabase > Project Settings > API)
+        // Cole abaixo a "Project URL" e a chave pública "anon public" (ou "publishable").
+        // NUNCA use aqui a chave "service_role" / "secret".
+        // =====================================================================
+        const BMX_CONFIG = {
+            SUPABASE_URL: 'https://tuxcphciucmxpgefzyyr.supabase.co',   // já preenchido (Project ID do seu projeto)
+            SUPABASE_KEY: 'sb_publishable_FcAin5W22qy_zYFDRa9ohQ_pgAGSvD0'     // chave pública (publishable) - pode ficar visível
+        };
+
+        function bmxConfigured() {
+            return !BMX_CONFIG.SUPABASE_URL.includes('COLE_AQUI') && !BMX_CONFIG.SUPABASE_KEY.includes('COLE_AQUI');
+        }
+
+        async function sb(path, options = {}) {
+            const headers = { apikey: BMX_CONFIG.SUPABASE_KEY, 'Content-Type': 'application/json' };
+            if (BMX_CONFIG.SUPABASE_KEY.startsWith('eyJ')) headers.Authorization = 'Bearer ' + BMX_CONFIG.SUPABASE_KEY;
+            const res = await fetch(BMX_CONFIG.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + path, {
+                method: options.method || 'GET',
+                headers,
+                body: options.body ? JSON.stringify(options.body) : undefined
+            });
+            const text = await res.text();
+            let json = null;
+            try { json = text ? JSON.parse(text) : null; } catch (e) { json = null; }
+            if (!res.ok) throw new Error((json && (json.message || json.error)) || ('Erro ' + res.status));
+            return json;
+        }
+
+        function sbRpc(fn, args) {
+            return sb('rpc/' + fn, { method: 'POST', body: args || {} });
+        }
 
         function bmxApp() {
             return {
+                // Auth
                 isAdmin: false,
-                loading: false,
+                isOrganizer: false,
                 authPassword: '',
+                organizerEmail: '',
+                organizerPassword: '',
                 newAdminPassword: '',
-                adminPassword: 'admin123', // Senha padrão inicial
-                showAuthModal: false,
-                showNewEventModal: false,
-                showEditRiderModal: false,
-                showChangePasswordModal: false,
-                currentView: 'public_events',
+
+                // Data
                 events: [],
+                organizers: [],
                 activeEvent: null,
-                newEvent: { name: '', date: '' },
-                newRider: { name: '', plate: '', category: '', team: '' },
-                editingRider: { index: null, name: '', plate: '', category: '', team: '' },
-                customCategories: [],
-                customCatName: '',
+                mergedCategories: {},
+                token: null,
+                syncMsg: '',
+                _pending: {},
+                _chain: {},
+                _tick: 0,
+
+                // Categories
                 uciCategories: {
                     championship: ["Elite Men", "Elite Women", "Under 23 Men", "Under 23 Women", "Junior Men", "Junior Women"],
-                    challenge: ["Boys 5-6", "Boys 7", "Boys 8", "Boys 9", "Boys 10", "Boys 11", "Boys 12", "Boys 13", "Boys 14", "Boys 15", "Boys 16", "Men 17-24", "Men 25-29", "Men 30-34", "Men 35+", "Girls 5-8", "Girls 9", "Girls 10", "Girls 11", "Girls 12", "Girls 13", "Girls 14", "Girls 15", "Girls 16", "Women 17-24", "Women 25+"],
+                    challenge: ["Boys 5-6", "Boys 7", "Boys 8", "Boys 9", "Boys 10", "Boys 11", "Boys 12", "Boys 13", "Boys 14", "Boys 15", "Boys 16", "Men 17-24", "Men 25-29", "Men 30-39", "Men 35+", "Girls 5-8", "Girls 9", "Girls 10", "Girls 11", "Girls 12", "Girls 13", "Girls 14", "Girls 15", "Girls 16", "Women 17-24", "Women 25+"],
                     cruiser: ["Cruiser Boys 12-", "Cruiser Boys 13-14", "Cruiser Boys 15-16", "Cruiser Men 17-24", "Cruiser Men 25-29", "Cruiser Men 30-34", "Cruiser Men 35-39", "Cruiser Men 40-44", "Cruiser Men 45-49", "Cruiser Men 50+", "Cruiser Girls 12-", "Cruiser Girls 13-16", "Cruiser Women 17-29", "Cruiser Women 30-39", "Cruiser Women 40+"]
                 },
 
-                async init() {
-                    if (localStorage.getItem('bmx_admin_session') === 'true') {
-                        this.isAdmin = true;
-                    }
-                    await this.loadData();
-                    
-                    // Realtime subscription
-                    supabaseClient
-                        .channel('public:events')
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, payload => this.loadData())
-                        .on('postgres_changes', { event: '*', schema: 'public', table: 'events' }, payload => this.loadData())
-                        .subscribe();
-                },
+                // UI
+                currentView: 'public_events',
+                loading: false,
+                showAuthModal: false,
+                showOrganizerAuthModal: false,
+                showChangePasswordModal: false,
+                showNewEventModal: false,
+                showEditRiderModal: false,
+                showMergeCategoriesModal: false,
 
-                async loadData() {
+                // Forms
+                newEvent: { name: '', date: '', createOrganizerAccess: false, organizerEmail: '', organizerPassword: '', accessStart: '', accessEnd: '', regStart: '', regEnd: '' },
+                newRider: { name: '', plate: '', category: '', team: '' },
+                editingRider: { index: null, name: '', plate: '', category: '', team: '' },
+                mergeSelectedCategories: [],
+                newCustomCategory: '',
+
+                now: Date.now(),
+
+                async init() {
+                    setInterval(() => { this.now = Date.now(); }, 15000);
+                    if (!bmxConfigured()) {
+                        this.syncMsg = '⚠️ Sistema ainda não configurado: preencha SUPABASE_URL e SUPABASE_KEY no início do código.';
+                        return;
+                    }
                     this.loading = true;
                     try {
-                        const { data: eventsData, error: eventsError } = await supabaseClient
-                            .from('events')
-                            .select('*')
-                            .order('created_at', { ascending: false });
-                        
-                        if (eventsError) throw eventsError;
-                        this.events = eventsData || [];
+                        await this.refreshEvents(true);
+                        const saved = localStorage.getItem('bmx_token');
+                        if (saved) await this.restoreSession(saved);
+                    } catch (e) {
+                        this.syncMsg = '⚠️ Não foi possível carregar os dados: ' + e.message;
+                    } finally {
+                        this.loading = false;
+                    }
+                    setInterval(() => this.pollTick(), 10000);
+                },
 
-                        const { data: settingsData, error: settingsError } = await supabaseClient
-                            .from('settings')
-                            .select('*');
-                        
-                        if (!settingsError && settingsData) {
-                            const cats = settingsData.find(s => s.key === 'custom_categories');
-                            if (cats) this.customCategories = cats.value;
-                            
-                            const pass = settingsData.find(s => s.key === 'admin_password');
-                            if (pass) {
-                                // Se for objeto JSON, tenta pegar o valor, senão usa o valor direto
-                                this.adminPassword = (typeof pass.value === 'string') ? pass.value : JSON.stringify(pass.value).replace(/"/g, '');
-                            }
-                        }
-
-                        if (this.activeEvent) {
-                            const found = this.events.find(e => e.id === this.activeEvent.id);
-                            if (found) this.activeEvent = found;
+                async restoreSession(saved) {
+                    try {
+                        const info = await sbRpc('bmx_session_info', { p_token: saved });
+                        if (!info || !info.ok) { localStorage.removeItem('bmx_token'); return; }
+                        this.token = saved;
+                        if (info.role === 'admin') {
+                            this.isAdmin = true;
+                            await this.loadOrganizers();
+                        } else {
+                            this.isOrganizer = true;
+                            this.organizerEmail = info.email || '';
+                            const event = this.events.find(e => e.id === info.event_id);
+                            if (event) this.activeEvent = event;
                         }
                     } catch (e) {
-                        console.error("Erro ao carregar dados:", e);
+                        this.syncMsg = '⚠️ Não foi possível restaurar o login: ' + e.message;
+                    }
+                },
+
+                // ===== Comunicação com o banco (Supabase) =====
+                rowToEvent(row) {
+                    return { riders: [], customCategories: [], motos: [], knockouts: [], ...(row.data || {}), id: row.id, _v: row.version };
+                },
+
+                eventPayload(ev) {
+                    const copy = JSON.parse(JSON.stringify(ev));
+                    delete copy._v;
+                    return copy;
+                },
+
+                async refreshEvents(force = false) {
+                    const meta = await sb('bmx_events?select=id,version&order=created_at.asc');
+                    const local = new Map(this.events.map(e => [e.id, e]));
+                    const changed = meta.filter(m => {
+                        const l = local.get(m.id);
+                        if (!l) return true;
+                        if (l._v === m.version) return false;
+                        return force || !(this._pending[m.id] > 0);
+                    }).map(m => m.id);
+
+                    const same = changed.length === 0 && meta.length === this.events.length && meta.every((m, i) => this.events[i].id === m.id);
+                    if (same) return;
+
+                    const fetched = new Map();
+                    if (changed.length) {
+                        const rows = await sb('bmx_events?select=*&id=in.(' + encodeURIComponent(changed.join(',')) + ')');
+                        rows.forEach(r => fetched.set(r.id, this.rowToEvent(r)));
+                    }
+                    this.events = meta.map(m => fetched.get(m.id) || local.get(m.id)).filter(Boolean);
+
+                    if (this.activeEvent) {
+                        const cur = this.events.find(e => e.id === this.activeEvent.id);
+                        if (cur) {
+                            this.activeEvent = cur;
+                        } else {
+                            this.activeEvent = null;
+                            this.currentView = this.isAdmin ? 'admin_events' : 'public_events';
+                        }
+                    }
+                },
+
+                async loadOrganizers() {
+                    if (!this.token || !this.isAdmin) { this.organizers = []; return; }
+                    this.organizers = (await sbRpc('bmx_list_organizers', { p_token: this.token })) || [];
+                },
+
+                pollTick() {
+                    this._tick++;
+                    const staff = this.isAdmin || this.isOrganizer;
+                    if (!staff && this._tick % 3 !== 0) return;
+                    if (document.hidden || this.loading) return;
+                    const a = document.activeElement;
+                    if (staff && a && ['INPUT', 'SELECT', 'TEXTAREA'].includes(a.tagName)) return;
+                    if (Object.values(this._pending).some(n => n > 0)) return;
+                    this.refreshEvents().catch(() => {});
+                },
+
+                // Salva o evento no banco (somente administrador / organizador). Nunca rejeita.
+                saveData(ev) {
+                    ev = ev || this.activeEvent;
+                    if (!ev || !this.token) return Promise.resolve();
+                    const id = ev.id;
+                    this._pending[id] = (this._pending[id] || 0) + 1;
+                    const run = (this._chain[id] || Promise.resolve()).then(() => this._persist(id));
+                    this._chain[id] = run.finally(() => { this._pending[id] = Math.max(0, (this._pending[id] || 1) - 1); });
+                    return this._chain[id];
+                },
+
+                async _persist(id) {
+                    const ev = this.events.find(e => e.id === id);
+                    if (!ev || !this.token) return;
+                    this.syncMsg = '💾 Salvando...';
+                    try {
+                        const r = await sbRpc('bmx_save_event', {
+                            p_token: this.token, p_event_id: id,
+                            p_data: this.eventPayload(ev), p_expected_version: ev._v
+                        });
+                        if (r && r.ok) {
+                            ev._v = r.version;
+                            this.syncMsg = '';
+                            return;
+                        }
+                        this.syncMsg = '';
+                        if (r && r.conflict) {
+                            await this.refreshEvents(true);
+                            alert('Os dados deste evento foram alterados por outra pessoa ao mesmo tempo (por exemplo, uma nova inscrição). A tela foi atualizada com os dados mais recentes. Repita a última alteração.');
+                        } else if (r && r.auth) {
+                            alert(r.error || 'Sessão expirada. Entre novamente.');
+                            this.logout();
+                        } else {
+                            alert('Erro ao salvar: ' + ((r && r.error) || 'tente novamente.'));
+                        }
+                    } catch (e) {
+                        this.syncMsg = '⚠️ Não foi possível salvar (' + e.message + '). Verifique a conexão e refaça a alteração.';
+                    }
+                },
+
+                async login() {
+                    if (!bmxConfigured()) { alert('Sistema ainda não configurado (Supabase).'); return; }
+                    this.loading = true;
+                    try {
+                        const r = await sbRpc('bmx_admin_login', { p_pwd: this.authPassword });
+                        if (!r || !r.ok) { alert((r && r.error) || 'Senha incorreta!'); return; }
+                        this.token = r.token;
+                        localStorage.setItem('bmx_token', r.token);
+                        this.isAdmin = true;
+                        this.isOrganizer = false;
+                        this.showAuthModal = false;
+                        this.authPassword = '';
+                        await this.loadOrganizers();
+                        this.currentView = 'admin_events';
+                    } catch (e) {
+                        alert('Erro de conexão: ' + e.message);
                     } finally {
                         this.loading = false;
                     }
                 },
 
-                async login() {
-                    // Verificação mais flexível para evitar erros de tipo
-                    if (this.authPassword.toString().trim() === this.adminPassword.toString().trim()) {
-                        this.isAdmin = true;
-                        this.showAuthModal = false;
-                        this.authPassword = '';
-                        localStorage.setItem('bmx_admin_session', 'true');
-                    } else {
-                        alert('Senha incorreta!');
+                async organizerLogin() {
+                    if (!bmxConfigured()) { alert('Sistema ainda não configurado (Supabase).'); return; }
+                    this.loading = true;
+                    try {
+                        const r = await sbRpc('bmx_org_login', { p_email: this.organizerEmail, p_pwd: this.organizerPassword });
+                        if (!r || !r.ok) { alert((r && r.error) || 'Email ou senha incorretos!'); return; }
+                        await this.refreshEvents(true);
+                        const event = this.events.find(e => e.id === r.event_id);
+                        if (!event) { alert('Evento não encontrado!'); return; }
+                        this.token = r.token;
+                        localStorage.setItem('bmx_token', r.token);
+                        this.isOrganizer = true;
+                        this.isAdmin = false;
+                        this.activeEvent = event;
+                        this.showOrganizerAuthModal = false;
+                        this.organizerEmail = '';
+                        this.organizerPassword = '';
+                        this.currentView = 'public_events';
+                    } catch (e) {
+                        alert('Erro de conexão: ' + e.message);
+                    } finally {
+                        this.loading = false;
                     }
+                },
+
+                logout() {
+                    const t = this.token;
+                    this.isAdmin = false;
+                    this.isOrganizer = false;
+                    this.activeEvent = null;
+                    this.token = null;
+                    this.organizers = [];
+                    this.currentView = 'public_events';
+                    localStorage.removeItem('bmx_token');
+                    if (t) sbRpc('bmx_logout', { p_token: t }).catch(() => {});
                 },
 
                 async changeAdminPassword() {
                     if (!this.newAdminPassword) return;
+                    if (this.newAdminPassword.length < 6) { alert('A senha deve ter pelo menos 6 caracteres.'); return; }
                     this.loading = true;
-                    const { error } = await supabaseClient
-                        .from('settings')
-                        .upsert({ key: 'admin_password', value: this.newAdminPassword });
-                    
-                    if (error) alert(error.message);
-                    else {
-                        this.adminPassword = this.newAdminPassword;
+                    try {
+                        const r = await sbRpc('bmx_change_admin_password', { p_token: this.token, p_new: this.newAdminPassword });
+                        if (!r || !r.ok) { alert((r && r.error) || 'Não foi possível alterar a senha.'); return; }
                         this.newAdminPassword = '';
                         this.showChangePasswordModal = false;
                         alert('Senha alterada com sucesso!');
+                    } catch (e) {
+                        alert('Erro de conexão: ' + e.message);
+                    } finally {
+                        this.loading = false;
                     }
-                    this.loading = false;
-                },
-
-                logout() {
-                    this.isAdmin = false;
-                    this.currentView = 'public_events';
-                    localStorage.removeItem('bmx_admin_session');
                 },
 
                 async createEvent() {
-                    if (!this.newEvent.name || this.newEvent.name.trim() === '') {
-                        alert('Digite um nome para o evento!');
+                    if (!this.newEvent.name.trim()) {
+                        alert('Nome do evento é obrigatório!');
                         return;
                     }
-                    this.loading = true;
-                    const { error } = await supabaseClient
-                        .from('events')
-                        .insert([{
-                            name: this.newEvent.name,
-                            date: this.newEvent.date,
-                            riders: [],
-                            motos: [],
-                            knockouts: [],
-                            registrations_closed: false
-                        }]);
-                    
-                    if (error) {
-                        alert('Erro ao criar evento: ' + error.message);
-                    } else {
-                        this.newEvent = { name: '', date: '' };
-                        this.showNewEventModal = false;
-                        await this.loadData();
+
+                    if (this.newEvent.regStart && this.newEvent.regEnd && new Date(this.newEvent.regStart) >= new Date(this.newEvent.regEnd)) {
+                        alert('O encerramento das inscrições deve ser depois do início!');
+                        return;
                     }
-                    this.loading = false;
+
+                    let org = null;
+                    if (this.newEvent.createOrganizerAccess) {
+                        if (!this.newEvent.organizerEmail || !this.newEvent.organizerPassword || !this.newEvent.accessStart || !this.newEvent.accessEnd) {
+                            alert('Preencha todos os dados do organizador!');
+                            return;
+                        }
+                        if (new Date(this.newEvent.accessStart) >= new Date(this.newEvent.accessEnd)) {
+                            alert('Data de fim deve ser após data de início!');
+                            return;
+                        }
+                        org = {
+                            id: 'o' + Date.now() + Math.floor(Math.random() * 1000000),
+                            email: this.newEvent.organizerEmail.trim(),
+                            password: this.newEvent.organizerPassword,
+                            access_start: this.newEvent.accessStart,
+                            access_end: this.newEvent.accessEnd
+                        };
+                    }
+
+                    const event = {
+                        id: Date.now().toString(),
+                        name: this.newEvent.name,
+                        date: this.newEvent.date,
+                        riders: [],
+                        customCategories: [],
+                        motos: [],
+                        knockouts: [],
+                        registrations_closed: false,
+                        registration_start: this.newEvent.regStart || '',
+                        registration_end: this.newEvent.regEnd || ''
+                    };
+
+                    this.loading = true;
+                    try {
+                        const r = await sbRpc('bmx_create_event', { p_token: this.token, p_event_id: event.id, p_data: event, p_org: org });
+                        if (!r || !r.ok) {
+                            alert((r && r.error) || 'Não foi possível criar o evento.');
+                            if (r && r.auth) this.logout();
+                            return;
+                        }
+                        await this.refreshEvents(true);
+                        await this.loadOrganizers();
+                        this.resetNewEvent();
+                        this.showNewEventModal = false;
+                        alert('Evento criado com sucesso!');
+                    } catch (e) {
+                        alert('Erro ao criar o evento: ' + e.message);
+                    } finally {
+                        this.loading = false;
+                    }
                 },
 
-                async toggleRegistrations(event) {
+                resetNewEvent() {
+                    this.newEvent = { name: '', date: '', createOrganizerAccess: false, organizerEmail: '', organizerPassword: '', accessStart: '', accessEnd: '', regStart: '', regEnd: '' };
+                },
+
+                async deleteEvent(eventId) {
+                    if (!confirm('Tem certeza que deseja excluir este evento?')) return;
                     this.loading = true;
-                    const { error } = await supabaseClient
-                        .from('events')
-                        .update({ registrations_closed: !event.registrations_closed })
-                        .eq('id', event.id);
-                    
-                    if (error) alert(error.message);
-                    else await this.loadData();
-                    this.loading = false;
+                    try {
+                        const r = await sbRpc('bmx_delete_event', { p_token: this.token, p_event_id: eventId });
+                        if (!r || !r.ok) { alert((r && r.error) || 'Não foi possível excluir.'); return; }
+                        await this.refreshEvents(true);
+                        await this.loadOrganizers();
+                        alert('Evento excluído!');
+                    } catch (e) {
+                        alert('Erro ao excluir: ' + e.message);
+                    } finally {
+                        this.loading = false;
+                    }
                 },
 
                 selectEventPublic(event) {
@@ -690,78 +1210,189 @@
 
                 selectEventAdmin(event) {
                     this.activeEvent = event;
-                    this.currentView = 'public_motos';
                 },
 
-                async deleteEvent(id) {
-                    if (confirm('EXCLUIR EVENTO?')) {
-                        this.loading = true;
-                        const { error } = await supabaseClient.from('events').delete().eq('id', id);
-                        if (error) alert(error.message);
-                        else await this.loadData();
-                        this.loading = false;
-                    }
-                },
-
-                getAvailableCategories() {
+                getEventCategories() {
                     let cats = [];
                     Object.values(this.uciCategories).forEach(group => cats = [...cats, ...group]);
-                    return [...cats, ...this.customCategories];
+                    return [...new Set([...cats, ...(this.activeEvent?.customCategories || [])])];
                 },
 
-                async addCustomCategory() {
-                    if (this.customCatName && this.customCatName.trim() !== '') {
-                        this.loading = true;
-                        const newCats = [...this.customCategories, this.customCatName];
-                        const { error } = await supabaseClient
-                            .from('settings')
-                            .upsert({ key: 'custom_categories', value: newCats });
-                        
-                        if (error) alert(error.message);
-                        else {
-                            this.customCategories = newCats;
-                            this.customCatName = '';
-                        }
-                        this.loading = false;
+                addCustomCategory() {
+                    if (!this.isAdmin && !this.isOrganizer) {
+                        alert('Somente o administrador ou o organizador autorizado pode criar categorias.');
+                        return;
                     }
+                    if (!this.activeEvent) return;
+                    const name = (this.newCustomCategory || '').trim().replace(/\s+/g, ' ');
+                    if (!name) {
+                        alert('Informe o nome da categoria.');
+                        return;
+                    }
+                    const existing = this.getEventCategories().some(cat => cat.toLocaleLowerCase('pt-BR') === name.toLocaleLowerCase('pt-BR'));
+                    if (existing) {
+                        alert('Já existe uma categoria com esse nome neste evento.');
+                        return;
+                    }
+                    if (!Array.isArray(this.activeEvent.customCategories)) this.activeEvent.customCategories = [];
+                    this.activeEvent.customCategories.push(name);
+                    this.newCustomCategory = '';
+                    this.saveData();
+                    alert(`Categoria "${name}" criada para este evento.`);
                 },
 
-                async removeCustomCategory(idx) {
-                    this.loading = true;
-                    const newCats = [...this.customCategories];
-                    newCats.splice(idx, 1);
-                    const { error } = await supabaseClient
-                        .from('settings')
-                        .upsert({ key: 'custom_categories', value: newCats });
-                    
-                    if (error) alert(error.message);
-                    else this.customCategories = newCats;
-                    this.loading = false;
+                removeCustomCategory(category) {
+                    if (!this.isAdmin && !this.isOrganizer) return;
+                    if (this.activeEvent.riders.some(r => r.category === category)) {
+                        alert('Não é possível excluir esta categoria porque há atletas inscritos nela.');
+                        return;
+                    }
+                    if (!confirm(`Excluir a categoria "${category}" deste evento?`)) return;
+                    this.activeEvent.customCategories = (this.activeEvent.customCategories || []).filter(cat => cat !== category);
+                    this.saveData();
+                },
+
+                // ===== Controle de período de inscrições =====
+                toLocalInput(ts) {
+                    const d = new Date(ts); const p = n => String(n).padStart(2, '0');
+                    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+                },
+
+                fmtDateTime(value) {
+                    return new Date(value).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                },
+
+                fmtEventDate(d) {
+                    if (!d) return '';
+                    const dt = new Date(String(d).length <= 10 ? d + 'T12:00:00' : d);
+                    return isNaN(dt) ? d : dt.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+                },
+
+                getRegistrationStatus(ev) {
+                    if (!ev) return { state: 'open', label: 'Inscrições Abertas', detail: '' };
+                    const now = this.now;
+                    const s = ev.registration_start ? new Date(ev.registration_start).getTime() : null;
+                    const e = ev.registration_end ? new Date(ev.registration_end).getTime() : null;
+                    if (ev.registrations_closed) return { state: 'closed', label: 'Inscrições Encerradas', detail: e ? 'Encerradas em ' + this.fmtDateTime(e) : 'Encerradas pela organização' };
+                    if (s && now < s) return { state: 'soon', label: 'Inscrições em Breve', detail: 'Abrem em ' + this.fmtDateTime(s) };
+                    if (e && now > e) return { state: 'closed', label: 'Inscrições Encerradas', detail: 'Encerradas em ' + this.fmtDateTime(e) };
+                    return { state: 'open', label: 'Inscrições Abertas', detail: e ? 'Abertas até ' + this.fmtDateTime(e) : 'Sem data de encerramento definida' };
+                },
+
+                regBadgeClass(ev) {
+                    const s = this.getRegistrationStatus(ev).state;
+                    return s === 'open' ? 'bg-green-100 text-green-700' : (s === 'soon' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700');
+                },
+
+                regBannerClass(ev) {
+                    const s = this.getRegistrationStatus(ev).state;
+                    return s === 'open' ? 'bg-green-50 text-green-800 border border-green-200' : (s === 'soon' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-red-50 text-red-800 border border-red-200');
+                },
+
+                registrationLocked() {
+                    if (this.isAdmin || this.isOrganizer) return false;
+                    return this.getRegistrationStatus(this.activeEvent).state !== 'open';
+                },
+
+                onRegDatesChange(ev) {
+                    if (ev.registration_start && ev.registration_end && new Date(ev.registration_start) >= new Date(ev.registration_end)) {
+                        alert('O encerramento deve ser depois do início das inscrições!');
+                        ev.registration_end = '';
+                    }
+                    ev.registrations_closed = false;
+                    this.saveData(ev);
+                },
+
+                openRegistrationsNow(ev) {
+                    ev.registrations_closed = false;
+                    ev.registration_start = this.toLocalInput(Date.now());
+                    if (ev.registration_end && new Date(ev.registration_end).getTime() <= Date.now()) ev.registration_end = '';
+                    this.saveData(ev);
+                },
+
+                closeRegistrationsNow(ev) {
+                    if (!confirm('Encerrar as inscrições deste evento agora?')) return;
+                    ev.registrations_closed = true;
+                    ev.registration_end = this.toLocalInput(Date.now());
+                    this.saveData(ev);
+                },
+
+                clearRegistrationDates(ev) {
+                    ev.registration_start = '';
+                    ev.registration_end = '';
+                    ev.registrations_closed = false;
+                    this.saveData(ev);
+                },
+
+                printTitle() {
+                    return ({ public_motos: 'Súmulas das Baterias', public_knockouts: 'Eliminatórias', public_results: 'Resultados Oficiais', public_riders: 'Lista de Inscritos' })[this.currentView] || '';
                 },
 
                 async publicRegister() {
-                    if (this.activeEvent.registrations_closed) {
-                        alert('Inscrições encerradas!');
-                        return;
+                    if (!this.activeEvent) return;
+                    const staff = this.isAdmin || this.isOrganizer;
+                    const regStatus = this.getRegistrationStatus(this.activeEvent);
+                    if (regStatus.state !== 'open') {
+                        if (!staff) {
+                            alert(regStatus.state === 'soon' ? 'As inscrições ainda não abriram. ' + regStatus.detail + '.' : 'Inscrições encerradas!');
+                            return;
+                        }
+                        if (!confirm('As inscrições estão fechadas para o público. Inscrever este atleta mesmo assim, como organização?')) return;
                     }
-                    if (!this.newRider.name || !this.newRider.plate || !this.newRider.category) {
+                    if (!this.newRider.name || !this.newRider.category) {
                         alert('Preencha todos os campos obrigatórios!');
                         return;
                     }
-                    this.loading = true;
-                    const updatedRiders = [...this.activeEvent.riders, { ...this.newRider }];
-                    const { error } = await supabaseClient
-                        .from('events')
-                        .update({ riders: updatedRiders })
-                        .eq('id', this.activeEvent.id);
-                    
-                    if (error) alert(error.message);
-                    else {
+                    const plateTaken = (p) => this.activeEvent.riders.some(r => String(r.plate) === String(p));
+
+                    if (staff) {
+                        // Organização: grava direto no evento (com a mesma trava de versão dos demais salvamentos).
+                        let plate = String(this.newRider.plate || '').trim();
+                        if (plate && plateTaken(plate)) {
+                            alert('Esse número de placa já está em uso neste evento.');
+                            return;
+                        }
+                        if (!plate) {
+                            do { plate = String(Math.floor(1 + Math.random() * 999)); } while (plateTaken(plate));
+                        }
+                        this.activeEvent.riders.push({ ...this.newRider, plate });
+                        await this.saveData(this.activeEvent);
                         this.newRider = { name: '', plate: '', category: '', team: '' };
-                        await this.loadData();
                         alert('Inscrição realizada com sucesso!');
+                        return;
                     }
-                    this.loading = false;
+
+                    // Público: a inscrição é validada e gravada pelo servidor.
+                    this.loading = true;
+                    try {
+                        const r = await sbRpc('bmx_public_register', {
+                            p_event_id: this.activeEvent.id,
+                            p_name: this.newRider.name,
+                            p_plate: String(this.newRider.plate || '').trim(),
+                            p_category: this.newRider.category,
+                            p_team: this.newRider.team || ''
+                        });
+                        if (!r || !r.ok) {
+                            alert((r && r.error) || 'Não foi possível concluir a inscrição.');
+                            await this.refreshEvents(true).catch(() => {});
+                            return;
+                        }
+                        await this.refreshEvents(true);
+                        this.newRider = { name: '', plate: '', category: '', team: '' };
+                        alert('Inscrição realizada com sucesso! Seu número: ' + r.plate);
+                    } catch (e) {
+                        alert('Erro de conexão ao enviar a inscrição: ' + e.message);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                autoGeneratePlate() {
+                    // Não sobrescreve números escolhidos pelo atleta.
+                },
+
+                isChallenger(category) {
+                    return this.uciCategories.challenge.includes(category);
                 },
 
                 editRider(index) {
@@ -770,99 +1401,84 @@
                     this.showEditRiderModal = true;
                 },
 
-                async updateRider() {
+                updateRider() {
                     if (this.editingRider.index !== null) {
-                        this.loading = true;
                         const { index, ...riderData } = this.editingRider;
-                        const updatedRiders = [...this.activeEvent.riders];
-                        updatedRiders[index] = riderData;
-                        
-                        const { error } = await supabaseClient
-                            .from('events')
-                            .update({ riders: updatedRiders })
-                            .eq('id', this.activeEvent.id);
-                        
-                        if (error) alert(error.message);
-                        else {
-                            this.showEditRiderModal = false;
-                            await this.loadData();
-                        }
-                        this.loading = false;
+                        this.activeEvent.riders[index] = riderData;
+                        this.saveData();
+                        this.showEditRiderModal = false;
+                        alert('Piloto atualizado!');
                     }
                 },
 
-                async deleteRider(index) {
-                    if (confirm('EXCLUIR INSCRIÇÃO?')) {
-                        this.loading = true;
-                        const updatedRiders = [...this.activeEvent.riders];
-                        updatedRiders.splice(index, 1);
-                        
-                        const { error } = await supabaseClient
-                            .from('events')
-                            .update({ riders: updatedRiders })
-                            .eq('id', this.activeEvent.id);
-                        
-                        if (error) alert(error.message);
-                        else await this.loadData();
-                        this.loading = false;
+                deleteRider(index) {
+                    if (confirm('Excluir inscrição?')) {
+                        this.activeEvent.riders.splice(index, 1);
+                        this.saveData();
                     }
                 },
 
-                async generateMotos() {
+                generateMotos() {
                     if (!this.activeEvent || this.activeEvent.riders.length === 0) {
                         alert('Adicione pilotos primeiro!');
                         return;
                     }
                     if (this.activeEvent.motos.length > 0 && !confirm('Reiniciar baterias?')) return;
-                    
-                    this.loading = true;
-                    let allMotos = [];
-                    const grouped = this.groupBy(this.activeEvent.riders, 'category');
-                    const sortedCategories = Object.keys(grouped).sort();
-                    let globalHeatCounter = 1;
 
+                    const categories = [...new Set(this.activeEvent.riders.map(r => r.category))].sort();
+                    const categoryGroups = [];
+                    const assigned = new Set();
+                    this.getEventCategoryMerges().forEach(merge => {
+                        const valid = (merge || []).filter(cat => categories.includes(cat) && !assigned.has(cat));
+                        if (valid.length > 1) {
+                            categoryGroups.push({ label: valid.join(' + '), categories: valid });
+                            valid.forEach(cat => assigned.add(cat));
+                        }
+                    });
+                    categories.filter(cat => !assigned.has(cat)).forEach(cat => categoryGroups.push({ label: cat, categories: [cat] }));
+
+                    let allMotos = [];
+                    let globalHeatCounter = 1;
                     for (let round = 1; round <= 3; round++) {
-                        sortedCategories.forEach(cat => {
-                            const riders = grouped[cat];
+                        categoryGroups.forEach(group => {
+                            const riders = this.shuffle(this.activeEvent.riders.filter(r => group.categories.includes(r.category)).map(r => ({ ...r })));
                             const numHeats = Math.ceil(riders.length / 8);
                             const base = Math.floor(riders.length / numHeats);
                             const extra = riders.length % numHeats;
-                            let shuffled = this.shuffle([...riders]);
                             let rIdx = 0;
                             for (let h = 1; h <= numHeats; h++) {
                                 const size = h <= extra ? base + 1 : base;
                                 allMotos.push({
-                                    category: cat, round: round, heatNumber: globalHeatCounter++,
-                                    riders: shuffled.slice(rIdx, rIdx + size).map(r => ({ ...r, result: null }))
+                                    category: group.label, categories: group.categories, round, heatNumber: globalHeatCounter++,
+                                    riders: riders.slice(rIdx, rIdx + size).map(r => ({ ...r, result: null }))
                                 });
                                 rIdx += size;
                             }
                         });
                     }
-                    
-                    const { error } = await supabaseClient
-                        .from('events')
-                        .update({ motos: allMotos, knockouts: [] })
-                        .eq('id', this.activeEvent.id);
-                    
-                    if (error) alert(error.message);
-                    else await this.loadData();
-                    this.loading = false;
+                    this.activeEvent.motos = allMotos;
+                    this.activeEvent.knockouts = [];
+                    this.saveData();
+                    alert('Baterias geradas!');
                 },
 
-                async saveResults() {
-                    const { error } = await supabaseClient
-                        .from('events')
-                        .update({ 
-                            motos: this.activeEvent.motos,
-                            knockouts: this.activeEvent.knockouts 
-                        })
-                        .eq('id', this.activeEvent.id);
-                    if (error) console.error(error.message);
+                clearMotos() {
+                    if (!this.activeEvent || !this.activeEvent.motos.length) {
+                        alert('Não há súmulas/baterias para apagar.');
+                        return;
+                    }
+                    if (!confirm('Apagar todas as súmulas/baterias e resultados das eliminatórias deste evento?')) return;
+                    this.activeEvent.motos = [];
+                    this.activeEvent.knockouts = [];
+                    this.saveData();
+                    alert('Súmulas apagadas. Você poderá gerar novamente quando quiser.');
                 },
 
-                async generateNextPhase() {
-                    this.loading = true;
+                saveResults() {
+                    this.saveData();
+                },
+
+                generateNextPhase() {
                     const cats = this.getActiveCategories();
                     let newKnockouts = [];
                     cats.forEach(cat => {
@@ -894,21 +1510,79 @@
                         }
                     });
                     
-                    const { error } = await supabaseClient
-                        .from('events')
-                        .update({ knockouts: [...this.activeEvent.knockouts, ...newKnockouts] })
-                        .eq('id', this.activeEvent.id);
-                    
-                    if (error) alert(error.message);
-                    else await this.loadData();
-                    this.loading = false;
+                    this.activeEvent.knockouts = [...this.activeEvent.knockouts, ...newKnockouts];
+                    this.saveData();
+                    alert('Próxima fase gerada!');
+                },
+
+                isMergedMoto(moto) {
+                    // Só mostra a categoria do atleta quando a bateria reúne categorias juntadas.
+                    if (!moto) return false;
+                    if (Array.isArray(moto.categories)) return moto.categories.length > 1;
+                    return String(moto.category || '').includes(' + ');
+                },
+
+                getMergeableCategories() {
+                    return [...new Set([...this.getActiveCategories(), ...(this.activeEvent?.customCategories || [])])].sort();
+                },
+
+                getEventCategoryMerges() {
+                    if (!this.activeEvent) return [];
+                    const active = new Set(this.getMergeableCategories());
+                    let groups = Array.isArray(this.activeEvent.categoryMerges)
+                        ? this.activeEvent.categoryMerges
+                        : Object.values(this.mergedCategories || {});
+                    return groups
+                        .map(group => [...new Set((group || []).filter(cat => active.has(cat)))].sort())
+                        .filter(group => group.length > 1);
+                },
+
+                mergeCategories() {
+                    const selected = [...new Set(this.mergeSelectedCategories)];
+                    if (selected.length < 2) {
+                        alert('Selecione pelo menos 2 categorias!');
+                        return;
+                    }
+                    if (!this.activeEvent) return;
+
+                    // Une grupos existentes que tenham qualquer categoria selecionada, evitando grupos sobrepostos.
+                    const selectedSet = new Set(selected);
+                    const groups = this.getEventCategoryMerges().map(group => [...group]);
+                    let merged = true;
+                    while (merged) {
+                        merged = false;
+                        groups.forEach((group, index) => {
+                            if (group.some(cat => selectedSet.has(cat))) {
+                                group.forEach(cat => selectedSet.add(cat));
+                                groups.splice(index, 1);
+                                merged = true;
+                            }
+                        });
+                    }
+                    const finalGroup = [...selectedSet].sort();
+                    groups.push(finalGroup);
+                    this.activeEvent.categoryMerges = groups;
+                    this.saveData();
+                    this.showMergeCategoriesModal = false;
+                    this.mergeSelectedCategories = [];
+                    alert(`Categorias juntadas: ${finalGroup.join(' + ')}`);
+                },
+
+                removeCategoryMerge(index) {
+                    if (!this.isAdmin && !this.isOrganizer) return;
+                    const groups = this.getEventCategoryMerges();
+                    const group = groups[index];
+                    if (!group) return;
+                    if (!confirm(`Desfazer a junção ${group.join(' + ')}?`)) return;
+                    this.activeEvent.categoryMerges = groups.filter((_, i) => i !== index);
+                    this.saveData();
                 },
 
                 getQualifiedFromMotos(category) {
                     const riders = this.activeEvent.riders.filter(r => r.category === category);
                     const rankings = riders.map(r => {
                         let pts = 0;
-                        this.activeEvent.motos.filter(m => m.category === category).forEach(m => {
+                        this.activeEvent.motos.filter(m => m.round === 1 && m.riders.some(pr => pr.plate === r.plate)).forEach(m => {
                             pts += (m.riders.find(pr => pr.plate === r.plate)?.result || 9);
                         });
                         return { ...r, pts };
@@ -921,62 +1595,130 @@
                 },
 
                 getQualifiedFromKnockout(category, phase) {
-                    const heats = this.activeEvent.knockouts.filter(k => k.category === category && k.phase === phase);
+                    const riders = this.activeEvent.knockouts.filter(k => k.category === category && k.phase === phase);
                     let qualified = [];
-                    heats.forEach(h => {
-                        const sorted = h.riders.filter(r => r.result).sort((a,b) => a.result - b.result);
-                        qualified = [...qualified, ...sorted.slice(0, 4)];
+                    riders.forEach(r => {
+                        const sorted = [...r.riders].sort((a,b) => (a.result || 9) - (b.result || 9));
+                        qualified.push(...sorted.slice(0, 2));
                     });
-                    return qualified;
+                    return qualified.slice(0, Math.min(qualified.length, 8));
                 },
 
-                getInitialKnockoutPhase(num) {
-                    if (num > 16) return 'Quartas';
-                    if (num > 8) return 'Semi';
-                    return 'Final';
+                getInitialKnockoutPhase(n) {
+                    if (n <= 8) return 'Final';
+                    if (n <= 16) return 'Semi';
+                    return 'Quartas';
                 },
 
-                getNextPhaseName(current) {
-                    if (current === 'Quartas') return 'Semi';
-                    if (current === 'Semi') return 'Final';
+                getNextPhaseName(phase) {
+                    if (phase === 'Quartas') return 'Semi';
+                    if (phase === 'Semi') return 'Final';
                     return '';
                 },
 
+                getActiveCategories() {
+                    const cats = new Set();
+                    this.activeEvent.riders.forEach(r => cats.add(r.category));
+                    return Array.from(cats).sort();
+                },
+
+                getAvailableCategories() {
+                    let cats = [];
+                    Object.values(this.uciCategories).forEach(group => cats = [...cats, ...group]);
+                    return cats;
+                },
+
                 hasFinalResults(category) {
-                    return this.activeEvent?.knockouts.some(k => k.category === category && k.phase === 'Final' && k.riders.some(r => r.result !== null));
+                    const knockouts = this.activeEvent.knockouts.filter(k => k.category === category);
+                    return knockouts.some(k => k.phase === 'Final' && k.riders.some(r => r.result));
                 },
 
                 calculateCategoryRankings(category) {
                     const riders = this.activeEvent.riders.filter(r => r.category === category);
                     return riders.map(r => {
-                        let motoPoints = 0;
-                        this.activeEvent.motos.filter(m => m.category === category).forEach(m => {
-                            motoPoints += (m.riders.find(pr => pr.plate === r.plate)?.result || 9);
-                        });
-                        let lastPhase = 'MOTOS';
-                        let finalPosition = null;
-                        ['Quartas', 'Semi', 'Final'].forEach(ph => {
-                            const moto = this.activeEvent.knockouts.find(k => k.category === category && k.phase === ph && k.riders.some(pr => pr.plate === r.plate));
-                            if (moto) {
-                                lastPhase = ph.toUpperCase();
-                                const res = moto.riders.find(pr => pr.plate === r.plate).result;
-                                if (ph === 'Final') finalPosition = res;
+                        let phase = 'Inscrição';
+                        const knockouts = this.activeEvent.knockouts.filter(k => k.category === category);
+                        for (let k of knockouts) {
+                            if (k.riders.find(kr => kr.plate === r.plate)) {
+                                phase = k.phase;
                             }
-                        });
-                        return { ...r, motoPoints, lastPhase, finalPosition };
-                    }).sort((a, b) => {
-                        if (a.finalPosition && b.finalPosition) return a.finalPosition - b.finalPosition;
-                        if (a.finalPosition && !b.finalPosition) return -1;
-                        if (!a.finalPosition && b.finalPosition) return 1;
-                        const phaseWeight = { 'FINAL': 3, 'SEMI': 2, 'QUARTAS': 1, 'MOTOS': 0 };
-                        if (phaseWeight[a.lastPhase] !== phaseWeight[b.lastPhase]) return phaseWeight[b.lastPhase] - phaseWeight[a.lastPhase];
-                        return a.motoPoints - b.motoPoints;
+                        }
+                        return { ...r, phase };
+                    }).sort((a,b) => {
+                        const phases = { 'Final': 0, 'Semi': 1, 'Quartas': 2, 'Inscrição': 3 };
+                        return (phases[a.phase] || 9) - (phases[b.phase] || 9);
                     });
                 },
 
-                getActiveCategories() { return [...new Set(this.activeEvent?.riders.map(r => r.category) || [])].sort(); },
-                groupBy(arr, key) { return arr.reduce((acc, obj) => { (acc[obj[key]] = acc[obj[key]] || []).push(obj); return acc; }, {}); },
-                shuffle(array) { for (let i = array.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [array[i], array[j]] = [array[j], array[i]]; } return array; }
+                getEventOrganizers(eventId) {
+                    return this.organizers.filter(o => o.event_id === eventId);
+                },
+
+                isOrganizerAccessActive(organizer) {
+                    if (organizer.revoked_at) return false;
+                    const now = new Date();
+                    const start = new Date(organizer.access_start);
+                    const end = new Date(organizer.access_end);
+                    return now >= start && now <= end;
+                },
+
+                getOrganizerStatus(organizer) {
+                    if (organizer.revoked_at) return 'Revogado';
+                    const now = new Date();
+                    const end = new Date(organizer.access_end);
+                    if (now > end) return 'Expirado';
+                    if (now < new Date(organizer.access_start)) return 'Não iniciado';
+                    return 'Ativo';
+                },
+
+                getOrganizerStatusClass(organizer) {
+                    const status = this.getOrganizerStatus(organizer);
+                    if (status === 'Ativo') return 'bg-green-100 text-green-700';
+                    if (status === 'Expirado' || status === 'Revogado') return 'bg-red-100 text-red-700';
+                    return 'bg-yellow-100 text-yellow-700';
+                },
+
+                async revokeAccess(organizerId) {
+                    if (!confirm('Revogar acesso?')) return;
+                    this.loading = true;
+                    try {
+                        const r = await sbRpc('bmx_revoke_organizer', { p_token: this.token, p_org_id: organizerId });
+                        if (!r || !r.ok) { alert((r && r.error) || 'Não foi possível revogar.'); return; }
+                        await this.loadOrganizers();
+                        alert('Acesso revogado!');
+                    } catch (e) {
+                        alert('Erro: ' + e.message);
+                    } finally {
+                        this.loading = false;
+                    }
+                },
+
+                formatDate(dateString) {
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString('pt-BR', { 
+                        day: '2-digit', 
+                        month: '2-digit', 
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                },
+
+                groupBy(arr, key) {
+                    return arr.reduce((acc, obj) => {
+                        acc[obj[key]] = acc[obj[key]] || [];
+                        acc[obj[key]].push(obj);
+                        return acc;
+                    }, {});
+                },
+
+                shuffle(arr) {
+                    for (let i = arr.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                    }
+                    return arr;
+                }
             }
         }
     </script>
